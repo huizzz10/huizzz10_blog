@@ -1,0 +1,54 @@
+---
+import { siteConfig } from '../config';
+import Flower from './Flower.astro';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-card">
+      <div class="footer-main">
+        <a class="brand brand--footer" href="/">
+          <span class="brand__mark"><Flower size={21} petals={8} /></span>
+          <span class="brand__text">
+            <span class="brand__name">{siteConfig.name}</span>
+            <span class="brand__en">{siteConfig.nameEn}</span>
+          </span>
+        </a>
+        <p class="footer-main__text">{siteConfig.description}</p>
+      </div>
+
+      <div class="footer-palette" aria-label="壁纸取色说明">
+        <span class="footer-palette__thumb" role="img" aria-label="当前壁纸缩略图"></span>
+        <div class="footer-palette__body">
+          <p class="footer-palette__title">配色取自这张壁纸</p>
+          <ul class="footer-palette__swatches" aria-hidden="true">
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+          </ul>
+          <p class="footer-palette__hint">
+            Material 3 Expressive · <span class="wp-name"></span> · 源色 <span class="wp-source"></span>
+          </p>
+        </div>
+        <button
+          type="button"
+          class="footer-palette__next"
+          data-wallpaper-next
+          aria-label="换一张壁纸"
+          title="换一张壁纸"
+        >
+          <Icon name="refresh" size={18} />
+        </button>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© {year} {siteConfig.name} · 写给现在，也写给以后</p>
+        <p>Astro 静态生成 · 无后端 · 可部署到 GitHub Pages / Cloudflare Pages</p>
+      </div>
+    </div>
+  </div>
+</footer>

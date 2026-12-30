@@ -1,0 +1,47 @@
+---
+import Icon from '../Icon.astro';
+
+interface Fact {
+  icon: string;
+  title: string;
+  text: string;
+}
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  panelTitle: string;
+  sign?: string;
+  facts: Fact[];
+}
+
+const { eyebrow = 'This Site · 关于本站', title, panelTitle, sign, facts } = Astro.props;
+---
+<section class="about-section" aria-labelledby="about-site-title">
+  <div class="about-section__head">
+    <p class="eyebrow"><span class="eyebrow__line"></span>{eyebrow}</p>
+    <h2 class="about-section__title" id="about-site-title">{title}</h2>
+  </div>
+  <div class="about-site">
+    <div class="about-site__copy">
+      <h3>{panelTitle}</h3>
+      <div class="about-site__body"><slot /></div>
+      {sign && <p class="about-site__sign">{sign}</p>}
+    </div>
+    <ul class="site-facts">
+      {
+        facts.map((fact) => (
+          <li>
+            <span class="site-facts__icon" aria-hidden="true">
+              <Icon name={fact.icon} size={23} />
+            </span>
+            <div>
+              <strong>{fact.title}</strong>
+              <p>{fact.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

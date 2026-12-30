@@ -1,0 +1,26 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# local previews / QA artifacts
+.preview/
+
+# original planning / migration sources (not for GitHub)
+博客计划/
+
+# local finished copy of the repo
+成品/
+
+# logs & env
+*.log
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

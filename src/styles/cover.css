@@ -1,0 +1,299 @@
+/* ==========================================================================
+   Generated post covers (posts without a real image)
+   M3 Expressive tonal blank covers: container gradient + one expressive shape.
+   Tones / patterns are re-randomised on every visit by cover-randomizer.ts.
+   ========================================================================== */
+
+.cover-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- 3 tonal palettes (same as the original blank covers) ---------- */
+.pc--tone-primary,
+.post-card--tone-primary {
+  --pc-bg: linear-gradient(
+    140deg,
+    var(--md-primary-container) 0%,
+    color-mix(in srgb, var(--md-primary-container) 70%, var(--md-surface)) 100%
+  );
+  --pc-fg: var(--md-on-primary-container);
+  --pc-accent: var(--md-primary);
+  --pc-core: color-mix(in srgb, var(--md-surface) 35%, var(--md-primary-container));
+}
+
+.pc--tone-secondary,
+.post-card--tone-secondary {
+  --pc-bg: linear-gradient(
+    140deg,
+    var(--md-secondary-container) 0%,
+    color-mix(in srgb, var(--md-secondary-container) 70%, var(--md-surface)) 100%
+  );
+  --pc-fg: var(--md-on-secondary-container);
+  --pc-accent: var(--md-secondary);
+  --pc-core: color-mix(in srgb, var(--md-surface) 35%, var(--md-secondary-container));
+}
+
+.pc--tone-tertiary,
+.post-card--tone-tertiary {
+  --pc-bg: linear-gradient(
+    140deg,
+    var(--md-tertiary-container) 0%,
+    color-mix(in srgb, var(--md-tertiary-container) 70%, var(--md-surface)) 100%
+  );
+  --pc-fg: var(--md-on-tertiary-container);
+  --pc-accent: var(--md-tertiary);
+  --pc-core: color-mix(in srgb, var(--md-surface) 35%, var(--md-tertiary-container));
+}
+
+/* ---------- Base cover ---------- */
+.pc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 14px 16px;
+  overflow: hidden;
+  background: var(--pc-bg);
+  color: var(--pc-fg);
+}
+
+/* 左下角的柔和圆形色块（最初的封面也有这一层） */
+.pc::before {
+  content: '';
+  position: absolute;
+  left: -46px;
+  bottom: -72px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  pointer-events: none;
+}
+
+/* 右上角的大装饰图案 */
+.pc__deco {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 150px;
+  height: 150px;
+  color: var(--pc-accent);
+  pointer-events: none;
+  transform: rotate(12deg);
+  transition: transform 0.85s var(--ease-spring-soft);
+}
+
+.pc--side-left .pc__deco {
+  right: auto;
+  left: -20px;
+  transform: rotate(-12deg);
+}
+
+.post-card:hover .pc__deco {
+  transform: rotate(36deg) scale(1.06);
+}
+
+.post-card:hover .pc--side-left .pc__deco {
+  transform: rotate(-36deg) scale(1.06);
+}
+
+.pc__kicker {
+  position: relative;
+  z-index: 1;
+  font-family: 'Roboto Flex Variable', var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.68;
+}
+
+.pc__word {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 880;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.post-card__blank {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Size A (2×2) ---------- */
+.post-card--size-a .post-card__blank {
+  gap: 4px;
+  padding: 22px 24px;
+}
+
+.post-card--size-a .pc__deco {
+  top: -30px;
+  right: -30px;
+  width: 190px;
+  height: 190px;
+}
+
+.post-card--size-a .pc--side-left .pc__deco {
+  right: auto;
+  left: -30px;
+}
+
+.post-card--size-a .pc__word {
+  font-size: clamp(28px, 3vw, 38px);
+}
+
+/* ---------- Size B (2×1)：左侧窄封面 ---------- */
+.post-card--size-b .post-card__blank {
+  justify-content: flex-end;
+  padding: 12px 14px;
+}
+
+.post-card--size-b .pc__kicker {
+  display: none;
+}
+
+.post-card--size-b .pc__deco {
+  top: -20px;
+  right: -16px;
+  width: 104px;
+  height: 104px;
+}
+
+.post-card--size-b .pc--side-left .pc__deco {
+  right: auto;
+  left: -16px;
+}
+
+.post-card--size-b .pc__word {
+  font-size: clamp(19px, 1.9vw, 24px);
+}
+
+/* ---------- Size C (1×2)：上方横幅封面 ---------- */
+.post-card--size-c .post-card__blank {
+  padding: 12px 14px;
+}
+
+.post-card--size-c .pc__kicker {
+  display: none;
+}
+
+.post-card--size-c .pc__deco {
+  top: -22px;
+  right: -16px;
+  width: 112px;
+  height: 112px;
+}
+
+.post-card--size-c .pc--side-left .pc__deco {
+  right: auto;
+  left: -16px;
+}
+
+.post-card--size-c .pc__word {
+  font-size: 22px;
+}
+
+/* ---------- Size D (1×1)：封面铺满整卡，文字叠在封面上 ---------- */
+.post-card--size-d .post-card__blank {
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.post-card--size-d .pc__kicker,
+.post-card--size-d .pc__word {
+  display: none;
+}
+
+.post-card--size-d .pc::before {
+  right: -40px;
+  bottom: -60px;
+  left: auto;
+  width: 150px;
+  height: 150px;
+}
+
+.post-card--size-d .pc__deco {
+  top: -14px;
+  right: -12px;
+  width: 88px;
+  height: 88px;
+  opacity: 0.9;
+}
+
+.post-card--size-d .pc--side-left .pc__deco {
+  right: auto;
+  left: -12px;
+  opacity: 0.26;
+}
+
+.post-card--size-d.post-card--blank {
+  color: var(--pc-fg);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 999px) {
+  .post-card--size-a .pc__word {
+    font-size: clamp(30px, 4.4vw, 40px);
+  }
+
+  .post-card--size-b .pc__word {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .post-card--size-a .pc__word {
+    font-size: 24px;
+  }
+
+  .post-card--size-a .pc__deco {
+    width: 130px;
+    height: 130px;
+  }
+
+  .post-card--size-b .pc__deco {
+    top: -14px;
+    right: -14px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .post-card--size-b .pc--side-left .pc__deco {
+    right: auto;
+    left: -14px;
+  }
+
+  .post-card--size-b .pc__word {
+    font-size: 18px;
+  }
+
+  .post-card--size-c .pc__word {
+    font-size: 19px;
+  }
+
+  .post-card--size-c .pc__deco {
+    top: -16px;
+    right: -12px;
+    width: 84px;
+    height: 84px;
+  }
+
+  .post-card--size-c .pc--side-left .pc__deco {
+    right: auto;
+    left: -12px;
+  }
+}

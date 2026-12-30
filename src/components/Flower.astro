@@ -1,0 +1,35 @@
+---
+interface Props {
+  size?: number;
+  petals?: number;
+  class?: string;
+  core?: string;
+}
+
+const { size = 24, petals = 8, class: className = '', core } = Astro.props;
+const step = 360 / petals;
+const petalIndexes = Array.from({ length: petals }, (_, i) => i);
+---
+<svg
+  class={`flower ${className}`}
+  width={size}
+  height={size}
+  viewBox="0 0 120 120"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g fill="currentColor">
+    {
+      petalIndexes.map((i) => (
+        <ellipse
+          cx="60"
+          cy={petals > 8 ? 39 : 36}
+          rx={petals > 8 ? 10 : 12.5}
+          ry={petals > 8 ? 22 : 25}
+          transform={`rotate(${i * step} 60 60)`}
+        />
+      ))
+    }
+  </g>
+  <circle cx="60" cy="60" r={petals > 8 ? 10 : 11} fill={core ?? 'var(--flower-core, #FFDF9D)'} />
+</svg>

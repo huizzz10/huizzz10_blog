@@ -1,0 +1,118 @@
+---
+import arrowForward from '@material-symbols/svg-600/rounded/arrow_forward.svg?raw';
+import arrowBack from '@material-symbols/svg-600/rounded/arrow_back.svg?raw';
+import arrowUpward from '@material-symbols/svg-600/rounded/arrow_upward.svg?raw';
+import arrowDownward from '@material-symbols/svg-600/rounded/arrow_downward.svg?raw';
+import arrowOutward from '@material-symbols/svg-600/rounded/arrow_outward.svg?raw';
+import darkMode from '@material-symbols/svg-600/rounded/dark_mode.svg?raw';
+import lightMode from '@material-symbols/svg-600/rounded/light_mode.svg?raw';
+import calendarToday from '@material-symbols/svg-600/rounded/calendar_today.svg?raw';
+import schedule from '@material-symbols/svg-600/rounded/schedule.svg?raw';
+import sell from '@material-symbols/svg-600/rounded/sell.svg?raw';
+import formatListBulleted from '@material-symbols/svg-600/rounded/format_list_bulleted.svg?raw';
+import close from '@material-symbols/svg-600/rounded/close.svg?raw';
+import home from '@material-symbols/svg-600/rounded/home.svg?raw';
+import autoStories from '@material-symbols/svg-600/rounded/auto_stories.svg?raw';
+import code from '@material-symbols/svg-600/rounded/code.svg?raw';
+import flightTakeoff from '@material-symbols/svg-600/rounded/flight_takeoff.svg?raw';
+import menuBook from '@material-symbols/svg-600/rounded/menu_book.svg?raw';
+import editNote from '@material-symbols/svg-600/rounded/edit_note.svg?raw';
+import explore from '@material-symbols/svg-600/rounded/explore.svg?raw';
+import favorite from '@material-symbols/svg-600/rounded/favorite.svg?raw';
+import info from '@material-symbols/svg-600/rounded/info.svg?raw';
+import lightbulb from '@material-symbols/svg-600/rounded/lightbulb.svg?raw';
+import photoCamera from '@material-symbols/svg-600/rounded/photo_camera.svg?raw';
+import mail from '@material-symbols/svg-600/rounded/mail.svg?raw';
+import send from '@material-symbols/svg-600/rounded/send.svg?raw';
+import computer from '@material-symbols/svg-600/rounded/computer.svg?raw';
+import devicesOther from '@material-symbols/svg-600/rounded/devices_other.svg?raw';
+import router from '@material-symbols/svg-600/rounded/router.svg?raw';
+import watch from '@material-symbols/svg-600/rounded/watch.svg?raw';
+import headphones from '@material-symbols/svg-600/rounded/headphones.svg?raw';
+import school from '@material-symbols/svg-600/rounded/school.svg?raw';
+import directionsRun from '@material-symbols/svg-600/rounded/directions_run.svg?raw';
+import sportsEsports from '@material-symbols/svg-600/rounded/sports_esports.svg?raw';
+import palette from '@material-symbols/svg-600/rounded/palette.svg?raw';
+import publicIcon from '@material-symbols/svg-600/rounded/public.svg?raw';
+import terminal from '@material-symbols/svg-600/rounded/terminal.svg?raw';
+import person from '@material-symbols/svg-600/rounded/person.svg?raw';
+import mobile2 from '@material-symbols/svg-600/rounded/mobile_2.svg?raw';
+import smartDisplay from '@material-symbols/svg-600/rounded/smart_display.svg?raw';
+import search from '@material-symbols/svg-600/rounded/search.svg?raw';
+import searchOff from '@material-symbols/svg-600/rounded/search_off.svg?raw';
+import filterList from '@material-symbols/svg-600/rounded/filter_list.svg?raw';
+
+/**
+ * 品牌图标不走 Material Symbols（官方图标库里没有），
+ * 用 Simple Icons 的单色路径，和其余图标一样继承 currentColor。
+ */
+const BRAND_ICONS: Record<string, string> = {
+  github:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
+  telegram:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
+};
+
+const ICONS: Record<string, string> = {
+  ...BRAND_ICONS,
+  arrow_forward: arrowForward,
+  arrow_back: arrowBack,
+  arrow_upward: arrowUpward,
+  arrow_downward: arrowDownward,
+  arrow_outward: arrowOutward,
+  dark_mode: darkMode,
+  light_mode: lightMode,
+  calendar_today: calendarToday,
+  schedule,
+  sell,
+  format_list_bulleted: formatListBulleted,
+  close,
+  home,
+  auto_stories: autoStories,
+  code,
+  flight_takeoff: flightTakeoff,
+  menu_book: menuBook,
+  edit_note: editNote,
+  explore,
+  favorite,
+  info,
+  lightbulb,
+  photo_camera: photoCamera,
+  mail,
+  send,
+  computer,
+  devices_other: devicesOther,
+  router,
+  watch,
+  headphones,
+  school,
+  directions_run: directionsRun,
+  sports_esports: sportsEsports,
+  palette,
+  public: publicIcon,
+  terminal,
+  person,
+  mobile_2: mobile2,
+  smart_display: smartDisplay,
+  search,
+  search_off: searchOff,
+  filter_list: filterList,
+};
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+
+const { name, size = 24, class: className = '', label } = Astro.props;
+const raw = ICONS[name] ?? ICONS.info;
+const svg = raw.replace(
+  '<svg ',
+  `<svg class="icon ${className}" width="${size}" height="${size}" ${
+    label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'
+  } focusable="false" `,
+);
+---
+<Fragment set:html={svg} />

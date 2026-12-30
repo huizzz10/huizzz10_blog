@@ -1,0 +1,110 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Icon from '../components/Icon.astro';
+import Flower from '../components/Flower.astro';
+import { profileConfig, siteConfig } from '../config';
+import '../styles/about.css';
+
+// 关于页的内容来自 src/content/pages/about.mdx；这里只负责版式。
+const entry = await getEntry('pages', 'about');
+if (!entry) {
+  throw new Error('找不到关于页内容：src/content/pages/about.mdx');
+}
+const { Content } = await render(entry);
+const { data } = entry;
+const splitTitle = Boolean(data.greeting && data.name);
+---
+<BaseLayout
+  title={`关于 · ${siteConfig.name}`}
+  description={data.description || `关于 ${profileConfig.name}，以及这个博客是怎么搭起来的。`}
+>
+  <SiteHeader active="about" />
+
+  <main id="main" class="about-page">
+    <div class="shell">
+      <!-- ============ Hero（数据来自 about.mdx 的 frontmatter） ============ -->
+      <section class="about-hero" aria-labelledby="about-title">
+        <div class="about-hero__content">
+          <p class="eyebrow"><span class="eyebrow__line"></span>{data.eyebrow}</p>
+          <h1 class="about-hero__title" id="about-title">
+            {
+              splitTitle ? (
+                <>
+                  {data.greeting}
+                  <br />
+                  <span class="about-hero__name">{data.name}</span>。
+                </>
+              ) : (
+                data.title ?? data.name
+              )
+            }
+          </h1>
+          {data.subtitle && <p class="about-hero__lead">{data.subtitle}</p>}
+          {data.intro && <p class="about-hero__text">{data.intro}</p>}
+          {
+            data.chips.length > 0 && (
+              <div class="about-hero__chips" aria-label="兴趣标签">
+                {data.chips.map((item) => (
+                  <span class:list={['chip', `chip--${item.tone}`]}>
+                    <Icon name={item.icon} size={17} />
+                    {item.label}
+                  </span>
+                ))}
+              </div>
+            )
+          }
+        </div>
+
+        <div class="about-hero__art">
+          {
+            profileConfig.avatar ? (
+              <div class="about-hero__avatar">
+                <img
+                  class="about-hero__avatar-img"
+                  src={profileConfig.avatar}
+                  alt={`${profileConfig.name} 的头像`}
+                  width="360"
+                  height="360"
+                  loading="eager"
+                  decoding="async"
+                  fetchpriority="high"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+            ) : (
+              <div class="about-hero__blob" aria-hidden="true">
+                <Flower size={200} petals={12} />
+              </div>
+            )
+          }
+          <span class="about-hero__sticker" aria-hidden="true">HELLO, WORLD</span>
+          <span class="about-hero__mini" aria-hidden="true">EST.<br />{siteConfig.since}</span>
+        </div>
+      </section>
+
+      <!-- ============ MDX 正文（SitePanel / GearSection / ContactSection） ============ -->
+      <Content />
+
+      <!-- ============ End card ============ -->
+      <section class="about-end" aria-label="关于页结尾">
+        <div class="about-end-card">
+          <Flower class="about-end-card__flower" size={76} petals={12} />
+          <div class="about-end-card__text">
+            <p class="eyebrow">Thanks for your visit</p>
+            <h2>感谢你的来访！</h2>
+            <p>希望在这里能找到对你有用的内容。</p>
+          </div>
+          <a class="btn about-end-card__btn" href="/">
+            <Icon name="arrow_back" size={18} />
+            回到首页
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

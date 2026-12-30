@@ -1,0 +1,34 @@
+---
+import type { CoverStyle } from '../lib/covers';
+
+interface Props {
+  cover: CoverStyle;
+  word: string;
+  class?: string;
+}
+
+const { cover, word, class: className = '' } = Astro.props;
+---
+
+<div
+  class:list={[
+    'pc',
+    `pc--tone-${cover.tone}`,
+    `pc--pattern-${cover.pattern}`,
+    `pc--side-${cover.side}`,
+    className,
+  ]}
+  data-cover
+  aria-hidden="true"
+>
+  <svg class="pc__deco" viewBox="0 0 200 200" aria-hidden="true">
+    <use href={`#pc-pattern-${cover.pattern}`} />
+  </svg>
+  <span class="pc__kicker">{cover.kicker}</span>
+  <span class="pc__word">{word}</span>
+</div>
+
+<script>
+  import { randomizeCovers } from '../scripts/cover-randomizer';
+  randomizeCovers();
+</script>

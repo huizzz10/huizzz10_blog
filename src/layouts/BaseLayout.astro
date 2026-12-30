@@ -1,0 +1,244 @@
+---
+import '../styles/global.css';
+import '../styles/cover.css';
+import { backgroundWallpaper, profileConfig, siteConfig, themeConfig } from '../config';
+import palette from '../data/palette.json';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  image = backgroundWallpaper.wallpapers[0]?.file ?? '/images/wallpapers/garden.jpg',
+  type = 'website',
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? siteConfig.url).href;
+const ogImage = new URL(image, Astro.site ?? siteConfig.url).href;
+const allWallpaperIds = backgroundWallpaper.wallpapers.map((w) => w.id);
+const rotationOrder = backgroundWallpaper.rotation.order.filter((id) => allWallpaperIds.includes(id));
+const orderedWallpapers = rotationOrder.length > 0 ? rotationOrder : allWallpaperIds;
+const defaultWallpaper = orderedWallpapers[0] ?? 'garden';
+const autoRotate = backgroundWallpaper.rotation.enable && orderedWallpapers.length > 1;
+---
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-wallpaper={defaultWallpaper}
+  data-wallpaper-ids={allWallpaperIds.join(',')}
+  data-theme-default-mode={themeConfig.defaultMode}
+  data-theme-time={themeConfig.time.enable ? 'true' : 'false'}
+  data-theme-dark-start={String(themeConfig.time.darkStart)}
+  data-theme-dark-end={String(themeConfig.time.darkEnd)}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profileConfig.name} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={palette.light.surface} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={palette.dark.surface} media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline define:vars={{ orderedWallpapers, autoRotate }}>
+      // 首屏前确定主题与壁纸，避免闪色：
+      // - 主题：自动模式（默认）下浏览器暗色优先，否则按时间切换夜间深色；
+      //   手动选择的模式（light / dark）会覆盖自动规则，与模式一起存在 localStorage；
+      // - 壁纸：同一次访问（session）内保持不变；每次新进入博客，
+      //   按 garden → tomato → field 的顺序轮换到下一张。
+      (function () {
+        var root = document.documentElement;
+
+        function isNight(now, start, end) {
+          if (start === end) return false;
+          var hour = now.getHours() + now.getMinutes() / 60;
+          return start > end ? hour >= start || hour < end : hour >= start && hour < end;
+        }
+
+        function resolveTheme(mode) {
+          if (mode === 'light' || mode === 'dark') return mode;
+          if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+          if (root.dataset.themeTime === 'true') {
+            var start = parseFloat(root.dataset.themeDarkStart || '19');
+            var end = parseFloat(root.dataset.themeDarkEnd || '7');
+            if (!isNaN(start) && !isNaN(end) && isNight(new Date(), ((start % 24) + 24) % 24, ((end % 24) + 24) % 24)) {
+              return 'dark';
+            }
+          }
+          return 'light';
+        }
+
+        var defaultMode = root.dataset.themeDefaultMode || 'auto';
+        var mode = defaultMode;
+        try {
+          var savedMode = localStorage.getItem('huizzz10-theme-mode');
+          if (savedMode === 'auto' || savedMode === 'light' || savedMode === 'dark') mode = savedMode;
+        } catch (e) {
+          /* 隐私模式下使用默认模式 */
+        }
+        if (mode !== 'auto' && mode !== 'light' && mode !== 'dark') mode = 'auto';
+        root.dataset.themeMode = mode;
+        root.dataset.theme = resolveTheme(mode);
+
+        var wallpapers = orderedWallpapers;
+        var current = wallpapers[0];
+        if (autoRotate) {
+          try {
+            var inSession = sessionStorage.getItem('shiguang-wallpaper');
+            if (inSession && wallpapers.indexOf(inSession) !== -1) {
+              current = inSession;
+            } else {
+              var last = parseInt(localStorage.getItem('shiguang-wallpaper-index'), 10);
+              var next = isNaN(last) ? 0 : (last + 1) % wallpapers.length;
+              current = wallpapers[next];
+              localStorage.setItem('shiguang-wallpaper-index', String(next));
+              sessionStorage.setItem('shiguang-wallpaper', current);
+            }
+          } catch (e) {}
+        }
+        root.dataset.wallpaper = current;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <slot />
+    <script>
+      const root = document.documentElement;
+      const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      const MODE_KEY = 'huizzz10-theme-mode';
+      type ThemeMode = 'auto' | 'light' | 'dark';
+
+      function isNight(now: Date, start: number, end: number): boolean {
+        if (start === end) return false;
+        const hour = now.getHours() + now.getMinutes() / 60;
+        return start > end ? hour >= start || hour < end : hour >= start && hour < end;
+      }
+
+      function getMode(): ThemeMode {
+        const value = root.dataset.themeMode;
+        return value === 'light' || value === 'dark' ? value : 'auto';
+      }
+
+      function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
+        if (mode === 'light' || mode === 'dark') return mode;
+        if (media.matches) return 'dark';
+        if (root.dataset.themeTime === 'true') {
+          const startRaw = Number(root.dataset.themeDarkStart ?? 19);
+          const endRaw = Number(root.dataset.themeDarkEnd ?? 7);
+          if (Number.isFinite(startRaw) && Number.isFinite(endRaw)) {
+            const start = ((startRaw % 24) + 24) % 24;
+            const end = ((endRaw % 24) + 24) % 24;
+            if (isNight(new Date(), start, end)) return 'dark';
+          }
+        }
+        return 'light';
+      }
+
+      function nextMode(mode: ThemeMode): ThemeMode {
+        if (mode === 'auto') return 'light';
+        if (mode === 'light') return 'dark';
+        return 'auto';
+      }
+
+      function paintToggle() {
+        if (!toggle) return;
+        const mode = getMode();
+        const dark = root.dataset.theme === 'dark';
+        const modeText =
+          mode === 'auto' ? '自动（浏览器优先 / 按时间）' : mode === 'light' ? '固定浅色' : '固定深色';
+        const next = nextMode(mode);
+        const nextText = next === 'auto' ? '自动模式' : next === 'light' ? '浅色模式' : '深色模式';
+        const label = `主题：${modeText}，当前${dark ? '深色' : '浅色'}；点击切换到${nextText}`;
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.dataset.themeMode = mode;
+      }
+
+      function applyTheme(mode: ThemeMode, persist = false) {
+        root.dataset.themeMode = mode;
+        root.dataset.theme = resolveTheme(mode);
+        if (persist) {
+          try {
+            localStorage.setItem(MODE_KEY, mode);
+          } catch {
+            /* 隐私模式下忽略 */
+          }
+        }
+        paintToggle();
+      }
+
+      if (!root.dataset.theme) {
+        root.dataset.themeMode = 'auto';
+        root.dataset.theme = resolveTheme('auto');
+      }
+      paintToggle();
+
+      toggle?.addEventListener('click', () => {
+        applyTheme(nextMode(getMode()), true);
+      });
+
+      media.addEventListener('change', () => {
+        if (getMode() === 'auto') applyTheme('auto');
+      });
+
+      // 自动模式下定时检查时间边界（比如 19:00 切深色、07:00 切浅色）
+      window.setInterval(() => {
+        if (getMode() === 'auto') applyTheme('auto');
+      }, 30_000);
+
+      // 切回标签页 / 从 bfcache 回来时也重新检查一次
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && getMode() === 'auto') applyTheme('auto');
+      });
+      window.addEventListener('pageshow', () => {
+        if (getMode() === 'auto') applyTheme('auto');
+      });
+
+      // 页脚手动换一张壁纸（自动轮换之外的小彩蛋）
+      const wallpaperIds = (root.dataset.wallpaperIds ?? '').split(',').filter(Boolean);
+      const wallpaperBtn = document.querySelector<HTMLButtonElement>('[data-wallpaper-next]');
+      wallpaperBtn?.addEventListener('click', () => {
+        if (wallpaperIds.length === 0) return;
+        const current = root.dataset.wallpaper ?? wallpaperIds[0];
+        const next = wallpaperIds[(wallpaperIds.indexOf(current) + 1) % wallpaperIds.length];
+        root.dataset.wallpaper = next;
+        try {
+          sessionStorage.setItem('shiguang-wallpaper', next);
+          localStorage.setItem('shiguang-wallpaper-index', String(wallpaperIds.indexOf(next)));
+        } catch {
+          /* 隐私模式下忽略 */
+        }
+        wallpaperBtn.classList.remove('is-spinning');
+        void wallpaperBtn.offsetWidth;
+        wallpaperBtn.classList.add('is-spinning');
+      });
+
+      // 顶部悬浮导航在滚动后加一点阴影
+      const header = document.querySelector<HTMLElement>('[data-site-header]');
+      if (header) {
+        const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 12);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+      }
+    </script>
+  </body>
+</html>

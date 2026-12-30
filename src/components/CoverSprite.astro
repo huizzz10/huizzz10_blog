@@ -1,0 +1,125 @@
+---
+/**
+ * 无图文章封面的装饰图案定义，每个页面只渲染一次；
+ * PostCover 通过 <use href="#pc-pattern-xxx"> 引用。
+ * 图案统一用 currentColor（= 当前色调的 accent）和 --pc-core（= surface）绘制。
+ */
+const flowerPetals = Array.from({ length: 12 }, (_, i) => i);
+const burstPetals = Array.from({ length: 8 }, (_, i) => i);
+const dotGrid = [
+  [28, 28],
+  [66, 28],
+  [104, 28],
+  [142, 28],
+  [180, 28],
+  [46, 66],
+  [84, 66],
+  [122, 66],
+  [160, 66],
+  [28, 104],
+  [66, 104],
+  [104, 104],
+  [142, 104],
+  [180, 104],
+  [46, 142],
+  [84, 142],
+  [122, 142],
+  [160, 142],
+  [28, 180],
+  [66, 180],
+  [104, 180],
+  [142, 180],
+  [180, 180],
+];
+---
+<svg class="cover-sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- 12 瓣花：最初的封面图案 -->
+    <g id="pc-pattern-flower" fill="currentColor">
+      {
+        flowerPetals.map((i) => (
+          <ellipse
+            cx="100"
+            cy="63"
+            rx="15.5"
+            ry="35"
+            transform={`rotate(${i * 30} 100 100)`}
+          />
+        ))
+      }
+      <circle cx="100" cy="100" r="17" fill="var(--pc-core)" />
+    </g>
+
+    <!-- 8 瓣胖花 / 饼干形 -->
+    <g id="pc-pattern-burst" fill="currentColor">
+      {
+        burstPetals.map((i) => (
+          <ellipse
+            cx="100"
+            cy="64"
+            rx="24"
+            ry="38"
+            transform={`rotate(${i * 45} 100 100)`}
+          />
+        ))
+      }
+      <circle cx="100" cy="100" r="21" fill="var(--pc-core)" />
+    </g>
+
+    <!-- 同心圆环 -->
+    <g id="pc-pattern-rings">
+      <circle cx="100" cy="100" r="64" fill="none" stroke="currentColor" stroke-width="18" />
+      <circle cx="100" cy="100" r="27" fill="var(--pc-core)" />
+      <circle cx="162" cy="44" r="14" fill="currentColor" />
+      <circle cx="36" cy="154" r="9" fill="currentColor" opacity="0.45" />
+    </g>
+
+    <!-- 波浪 / 小山 -->
+    <g id="pc-pattern-waves">
+      <circle cx="136" cy="64" r="22" fill="currentColor" opacity="0.85" />
+      <path
+        d="M 6 128 C 48 98, 86 148, 126 122 S 180 104, 202 128 V 204 H 6 Z"
+        fill="currentColor"
+        opacity="0.28"
+      />
+      <path
+        d="M 2 154 C 52 130, 92 176, 138 150 S 188 140, 204 154 V 204 H 2 Z"
+        fill="currentColor"
+        opacity="0.52"
+      />
+      <path
+        d="M 0 176 C 54 158, 100 188, 148 172 S 190 164, 202 176 V 204 H 0 Z"
+        fill="currentColor"
+      />
+    </g>
+
+    <!-- 圆点阵列 -->
+    <g id="pc-pattern-dots">
+      <g fill="currentColor" opacity="0.55">
+        {dotGrid.map(([x, y]) => <circle cx={x} cy={y} r="7.5" />)}
+      </g>
+      <circle cx="134" cy="90" r="42" fill="currentColor" />
+      <circle cx="134" cy="90" r="15" fill="var(--pc-core)" />
+    </g>
+
+    <!-- 圆润色块 -->
+    <g id="pc-pattern-blobs">
+      <path
+        d="M 34 92 C 24 52, 64 18, 108 30 C 152 42, 176 86, 156 126 C 136 166, 82 178, 52 150 C 34 134, 24 114, 34 92 Z"
+        fill="currentColor"
+        opacity="0.88"
+      />
+      <rect
+        x="96"
+        y="98"
+        width="78"
+        height="78"
+        rx="26"
+        fill="var(--pc-core)"
+        transform="rotate(-12 135 137)"
+      />
+      <circle cx="64" cy="52" r="12" fill="currentColor" opacity="0.55" />
+      <circle cx="168" cy="42" r="8" fill="currentColor" />
+    </g>
+  </defs>
+</svg>

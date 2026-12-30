@@ -1,0 +1,57 @@
+---
+import Icon from '../Icon.astro';
+
+type GearItem = string | { name: string; retired?: boolean };
+
+interface GearGroup {
+  title: string;
+  icon?: string;
+  tone?: 'primary' | 'secondary' | 'tertiary';
+  wide?: boolean;
+  items: GearItem[];
+}
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  groups: GearGroup[];
+}
+
+const { eyebrow = 'Gear · 我的装备', title, groups } = Astro.props;
+const normalize = (item: GearItem) => (typeof item === 'string' ? { name: item } : item);
+---
+<section class="about-section" aria-labelledby="about-gear-title">
+  <div class="about-section__head">
+    <p class="eyebrow"><span class="eyebrow__line"></span>{eyebrow}</p>
+    <h2 class="about-section__title" id="about-gear-title">{title}</h2>
+  </div>
+  <div class="gear-grid">
+    {
+      groups.map((group) => (
+        <article
+          class:list={[
+            'gear-card',
+            `gear-card--${group.tone ?? 'primary'}`,
+            { 'gear-card--wide': group.wide },
+          ]}
+        >
+          <div class="gear-card__head">
+            <span class="gear-card__icon" aria-hidden="true">
+              <Icon name={group.icon ?? 'devices_other'} size={24} />
+            </span>
+            <h3>{group.title}</h3>
+          </div>
+          <ul class:list={['gear-list', { 'gear-list--cols': group.wide }]}>
+            {group.items.map(normalize).map((item) => (
+              <li class:list={{ 'is-retired': item.retired }}>
+                <span class="gear-list__dot" aria-hidden="true" />
+                <span>{item.name}</span>
+                {item.retired && <span class="gear-list__tag">退役</span>}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>

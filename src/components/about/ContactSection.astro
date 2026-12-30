@@ -1,0 +1,74 @@
+---
+import Icon from '../Icon.astro';
+
+type Tone = 'primary' | 'secondary' | 'tertiary';
+
+interface ContactItem {
+  label?: string;
+  name?: string;
+  value: string;
+  href?: string;
+  url?: string;
+  icon?: string;
+  tone?: Tone;
+  external?: boolean;
+}
+
+interface NormalizedContact {
+  label: string;
+  value: string;
+  href: string;
+  icon: string;
+  tone: Tone;
+  external: boolean;
+}
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  items: ContactItem[];
+}
+
+const { eyebrow = 'Contact · 联系我', title, items } = Astro.props;
+// 兼容两种写法：
+// 1. about.mdx 里直接写 { label, value, href, ... }
+// 2. 直接传 profileConfig.links（{ name, value, url, ... }）
+const contacts: NormalizedContact[] = items.map((item) => ({
+  label: item.label ?? item.name ?? '',
+  value: item.value ?? '',
+  href: item.href ?? item.url ?? '#',
+  icon: item.icon ?? 'mail',
+  tone: item.tone ?? 'primary',
+  external: Boolean(item.external),
+}));
+---
+<section class="about-section" aria-labelledby="about-contact-title">
+  <div class="about-section__head">
+    <p class="eyebrow"><span class="eyebrow__line"></span>{eyebrow}</p>
+    <h2 class="about-section__title" id="about-contact-title">{title}</h2>
+  </div>
+  <div class="contact-lead"><slot /></div>
+  <div class="contact-grid">
+    {
+      contacts.map((contact) => (
+        <a
+          class:list={['contact-card', `contact-card--${contact.tone}`]}
+          href={contact.href}
+          target={contact.external ? '_blank' : undefined}
+          rel={contact.external ? 'noopener noreferrer' : undefined}
+        >
+          <span class="contact-card__icon" aria-hidden="true">
+            <Icon name={contact.icon} size={24} />
+          </span>
+          <span class="contact-card__text">
+            <small>{contact.label}</small>
+            <strong>{contact.value}</strong>
+          </span>
+          <span class="contact-card__arrow" aria-hidden="true">
+            <Icon name="arrow_forward" size={18} />
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</section>

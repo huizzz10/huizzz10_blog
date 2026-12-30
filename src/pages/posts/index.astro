@@ -1,0 +1,505 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Icon from '../../components/Icon.astro';
+import Flower from '../../components/Flower.astro';
+import { siteConfig } from '../../config';
+import {
+  getPublishedPosts,
+  postSlug,
+  readingMinutes,
+  isoDate,
+} from '../../lib/posts';
+import '../../styles/archive.css';
+
+const TONES = ['primary', 'secondary', 'tertiary'] as const;
+
+/** 把 MDX 正文去成纯文本，进搜索索引（去掉代码块、JSX、链接语法和标记符号）。 */
+function markdownToPlainText(body: string): string {
+  return body
+    .replace(/^import\s.+$/gm, ' ')
+    .replace(/^export\s.+$/gm, ' ')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/~~~[\s\S]*?~~~/g, ' ')
+    .replace(/`[^`\n]*`/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<https?:\/\/[^>]+>/g, ' ')
+    .replace(/<\/?[A-Za-z][^>]*>/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[#>*~|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const pad2 = (value: number) => String(value).padStart(2, '0');
+const dayLabel = (date: Date) => `${pad2(date.getUTCMonth() + 1)}.${pad2(date.getUTCDate())}`;
+const weekdayFormatter = new Intl.DateTimeFormat('zh-CN', {
+  weekday: 'short',
+  timeZone: 'UTC',
+});
+
+const posts = (await getPublishedPosts()).map((post, index) => {
+  const tags = [...post.data.tags];
+  const bodyText = markdownToPlainText(post.body ?? '');
+  const searchText = [
+    post.data.title,
+    post.data.description,
+    post.data.category ?? '',
+    tags.join(' '),
+    bodyText,
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  return {
+    slug: postSlug(post),
+    title: post.data.title,
+    description: post.data.description,
+    category: post.data.category,
+    tags,
+    published: post.data.published,
+    minutes: readingMinutes(post.body),
+    tone: TONES[index % TONES.length],
+    searchText,
+  };
+});
+
+// 标签按文章数从多到少排列，数量相同时按中文名排序。
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const tagList = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'))
+  .map(([name, count], index) => ({
+    name,
+    count,
+    tone: TONES[index % TONES.length],
+  }));
+
+// 按年份分组，组内保持发布时间倒序。
+const yearMap = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.published.getUTCFullYear();
+  if (!yearMap.has(year)) yearMap.set(year, []);
+  yearMap.get(year)!.push(post);
+}
+const years = [...yearMap.entries()]
+  .sort((a, b) => b[0] - a[0])
+  .map(([year, items]) => ({ year, posts: items }));
+
+const yearRange =
+  years.length === 0
+    ? '—'
+    : years.length === 1
+      ? String(years[0].year)
+      : `${years[years.length - 1].year}–${years[0].year}`;
+
+const description = `huizzz10 的全部 ${posts.length} 篇文章：按时间归档，可按标签分类筛选，也支持关键词搜索。`;
+---
+
+<BaseLayout title={`文章归档 · ${siteConfig.name}`} description={description}>
+  <SiteHeader active="post" />
+
+  <main id="main" class="archive-page">
+    <div class="shell">
+      <!-- ============ Hero ============ -->
+      <section class="archive-hero" aria-labelledby="archive-title">
+        <div class="archive-hero__content">
+          <p class="eyebrow"><span class="eyebrow__line"></span>Archive · 时间归档</p>
+          <h1 class="archive-hero__title" id="archive-title">
+            写过的，<br />
+            <span class="archive-hero__accent">都在这里。</span>
+          </h1>
+          <p class="archive-hero__lead">
+            按时间顺序收好每一篇手记，用标签找到同类的心情与折腾；想找什么，直接搜也可以。
+          </p>
+          <div class="archive-hero__stats" aria-label="归档统计">
+            <span class="archive-stat">
+              <strong>{posts.length}</strong> 篇文章
+            </span>
+            <span class="archive-stat">
+              <strong>{tagList.length}</strong> 个标签
+            </span>
+            <span class="archive-stat">
+              <strong>{yearRange}</strong> 年
+            </span>
+          </div>
+        </div>
+
+        <div class="archive-hero__art" aria-hidden="true">
+          <div class="archive-hero__blob">
+            <Flower size={196} petals={12} />
+          </div>
+          <span class="archive-hero__sticker">ALL POSTS</span>
+          <span class="archive-hero__mini">{posts.length}<br />POSTS</span>
+        </div>
+      </section>
+
+      <div class="archive-layout" data-archive-root>
+        <!-- ============ Filter sidebar ============ -->
+        <aside class="archive-filter" aria-label="搜索与标签筛选">
+          <div class="archive-filter__card">
+            <div class="archive-filter__block">
+              <label class="archive-filter__label" for="archive-search">
+                <Icon name="search" size={17} />
+                搜索文章
+              </label>
+              <div class="archive-search">
+                <span class="archive-search__icon" aria-hidden="true">
+                  <Icon name="search" size={19} />
+                </span>
+                <input
+                  id="archive-search"
+                  class="archive-search__input"
+                  type="search"
+                  name="q"
+                  placeholder="标题、摘要、标签、正文…"
+                  autocomplete="off"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  aria-controls="archive-results"
+                  data-archive-search
+                />
+                <button
+                  type="button"
+                  class="archive-search__clear"
+                  aria-label="清空搜索"
+                  data-archive-search-clear
+                  hidden
+                >
+                  <Icon name="close" size={17} />
+                </button>
+              </div>
+              <p class="archive-hint">按 <kbd>/</kbd> 聚焦搜索，<kbd>Esc</kbd> 清空全部筛选</p>
+            </div>
+
+            <div class="archive-filter__block">
+              <div class="archive-filter__head">
+                <span class="archive-filter__label" id="archive-tags-label">
+                  <Icon name="sell" size={17} />
+                  按标签筛选
+                </span>
+                <span class="archive-filter__count">{tagList.length}</span>
+              </div>
+              {
+                tagList.length > 0 ? (
+                  <div class="archive-tags" role="group" aria-labelledby="archive-tags-label">
+                    {tagList.map((tag) => (
+                      <button
+                        type="button"
+                        class="tag-chip"
+                        data-tag={tag.name}
+                        aria-pressed="false"
+                      >
+                        <span class="tag-chip__name">{tag.name}</span>
+                        <span class="tag-chip__count" aria-hidden="true">
+                          {tag.count}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p class="archive-tags__empty">还没有文章标签。</p>
+                )
+              }
+            </div>
+
+            <div class="archive-filter__foot">
+              <p class="archive-filter__status" role="status" aria-live="polite" data-archive-status>
+                共 {posts.length} 篇文章
+              </p>
+              <button type="button" class="archive-reset" data-archive-reset disabled>
+                清除筛选
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- ============ Timeline ============ -->
+        <section class="archive-results" id="archive-results" aria-label="文章时间线">
+          {
+            years.map((group) => (
+              <section class="archive-year" data-year-group aria-labelledby={`year-${group.year}`}>
+                <header class="archive-year__head">
+                  <h2 class="archive-year__title" id={`year-${group.year}`}>
+                    {group.year}
+                  </h2>
+                  <span class="archive-year__count" data-year-count>
+                    {group.posts.length} 篇
+                  </span>
+                  <span class="archive-year__line" aria-hidden="true" />
+                </header>
+
+                <div class="archive-year__list">
+                  {group.posts.map((post) => (
+                    <article
+                      class="archive-item"
+                      data-archive-item
+                      data-tags={JSON.stringify(post.tags)}
+                      data-search={post.searchText}
+                    >
+                      <time class="archive-item__date" datetime={isoDate(post.published)}>
+                        <span class="archive-item__day">{dayLabel(post.published)}</span>
+                        <span class="archive-item__weekday">{weekdayFormatter.format(post.published)}</span>
+                      </time>
+
+                      <div class="archive-item__card">
+                        <div class="archive-item__top">
+                          {post.category ? (
+                            <span class:list={['chip', `chip--${post.tone}`, 'archive-item__cat']}>
+                              {post.category}
+                            </span>
+                          ) : (
+                            <span />
+                          )}
+                          <span class="archive-item__meta">
+                            <Icon name="schedule" size={15} />
+                            约 {post.minutes} 分钟
+                          </span>
+                        </div>
+
+                        <h3 class="archive-item__title">
+                          <a class="archive-item__link" href={`/posts/${post.slug}/`}>
+                            {post.title}
+                          </a>
+                        </h3>
+
+                        {post.description && <p class="archive-item__desc">{post.description}</p>}
+
+                        <div class="archive-item__foot">
+                          {post.tags.length > 0 ? (
+                            <div class="archive-item__tags" aria-label="文章标签">
+                              {post.tags.map((tag) => (
+                                <button
+                                  type="button"
+                                  class="tag-chip tag-chip--slim"
+                                  data-tag={tag}
+                                  aria-pressed="false"
+                                >
+                                  <Icon name="sell" size={13} />
+                                  {tag}
+                                </button>
+                              ))}
+                            </div>
+                          ) : (
+                            <span />
+                          )}
+                          <span class="archive-item__arrow" aria-hidden="true">
+                            <Icon name="arrow_forward" size={18} />
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ))
+          }
+
+          {
+            posts.length === 0 && (
+              <div class="archive-empty">
+                <span class="archive-empty__icon" aria-hidden="true">
+                  <Icon name="auto_stories" size={34} />
+                </span>
+                <h2>还没有文章</h2>
+                <p>在 src/content/posts/ 放一篇 Markdown，这里就会亮起来。</p>
+              </div>
+            )
+          }
+
+          <div class="archive-empty" data-archive-empty hidden>
+            <span class="archive-empty__icon" aria-hidden="true">
+              <Icon name="search_off" size={34} />
+            </span>
+            <h2>没有找到匹配的文章</h2>
+            <p data-archive-empty-text>换个关键词，或者清除筛选看看全部文章。</p>
+            <button type="button" class="btn archive-empty__btn" data-archive-reset>
+              清除筛选
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  const root = document.querySelector('[data-archive-root]');
+  if (root) {
+    const searchInput = document.querySelector<HTMLInputElement>('[data-archive-search]');
+    const searchClear = document.querySelector<HTMLButtonElement>('[data-archive-search-clear]');
+    const statusEl = document.querySelector('[data-archive-status]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-archive-empty]');
+    const emptyTextEl = document.querySelector('[data-archive-empty-text]');
+    const resets = [...document.querySelectorAll<HTMLButtonElement>('[data-archive-reset]')];
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-year-group]')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-archive-item]')];
+    const tagButtons = [...document.querySelectorAll<HTMLButtonElement>('button.tag-chip[data-tag]')];
+    const knownTags = new Set(tagButtons.map((button) => button.dataset.tag ?? ''));
+    const allItems = items;
+
+    const state = { query: '', tag: '' };
+
+    const parseTags = (item: HTMLElement) => {
+      try {
+        const parsed = JSON.parse(item.dataset.tags ?? '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const syncUrl = () => {
+      const url = new URL(window.location.href);
+      const trimmed = state.query.trim();
+      if (trimmed) url.searchParams.set('q', trimmed);
+      else url.searchParams.delete('q');
+      if (state.tag) url.searchParams.set('tag', state.tag);
+      else url.searchParams.delete('tag');
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    };
+
+    const apply = () => {
+      const query = state.query.trim().toLowerCase();
+      const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
+      const active = tokens.length > 0 || Boolean(state.tag);
+
+      let visibleTotal = 0;
+      for (const group of groups) {
+        let visibleInGroup = 0;
+        for (const item of group.querySelectorAll<HTMLElement>('[data-archive-item]')) {
+          const tags = parseTags(item);
+          const tagMatch = !state.tag || tags.includes(state.tag);
+          const text = item.dataset.search ?? '';
+          const textMatch = tokens.every((token) => text.includes(token));
+          const ok = tagMatch && textMatch;
+          item.hidden = !ok;
+          if (ok) {
+            visibleInGroup += 1;
+            visibleTotal += 1;
+          }
+        }
+        group.hidden = visibleInGroup === 0;
+        const countEl = group.querySelector('[data-year-count]');
+        if (countEl) countEl.textContent = `${visibleInGroup} 篇`;
+      }
+
+      for (const button of tagButtons) {
+        const pressed = Boolean(state.tag) && button.dataset.tag === state.tag;
+        button.setAttribute('aria-pressed', String(pressed));
+        button.classList.toggle('is-active', pressed);
+      }
+
+      if (searchClear) searchClear.hidden = state.query.length === 0;
+      for (const reset of resets) {
+        reset.disabled = !active;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = active
+          ? `找到 ${visibleTotal} 篇相关文章`
+          : `共 ${allItems.length} 篇文章`;
+      }
+
+      if (emptyEl) {
+        emptyEl.hidden = visibleTotal !== 0 || allItems.length === 0;
+        if (!emptyEl.hidden && emptyTextEl) {
+          const parts = [];
+          if (query) parts.push(`关键词「${state.query.trim()}」`);
+          if (state.tag) parts.push(`标签「${state.tag}」`);
+          emptyTextEl.textContent = parts.length
+            ? `没有找到符合 ${parts.join(' + ')} 的文章，换个条件或清除筛选试试。`
+            : '换个关键词，或者清除筛选看看全部文章。';
+        }
+      }
+
+      syncUrl();
+    };
+
+    const clearAll = () => {
+      state.query = '';
+      state.tag = '';
+      if (searchInput) searchInput.value = '';
+      apply();
+    };
+
+    // 初始状态从 URL 读取：/posts/?q=xxx&tag=xxx
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get('q') ?? '';
+    const initialTag = params.get('tag') ?? '';
+    state.query = initialQuery;
+    state.tag = knownTags.has(initialTag) ? initialTag : '';
+    if (searchInput) searchInput.value = initialQuery;
+    apply();
+
+    searchInput?.addEventListener('input', () => {
+      if (searchInput) {
+        state.query = searchInput.value;
+        apply();
+      }
+    });
+
+    searchClear?.addEventListener('click', () => {
+      if (searchInput) {
+        state.query = '';
+        searchInput.value = '';
+        apply();
+        searchInput.focus();
+      }
+    });
+
+    tagButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const tag = button.dataset.tag ?? '';
+        state.tag = state.tag === tag ? '' : tag;
+        apply();
+      });
+    });
+
+    resets.forEach((reset) => {
+      reset.addEventListener('click', () => {
+        const inEmpty = Boolean(reset.closest('[data-archive-empty]'));
+        clearAll();
+        if (inEmpty) {
+          document.querySelector('.archive-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          searchInput?.focus();
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const target = event.target;
+      const isEditable =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT');
+
+      if (event.key === '/' && !isEditable && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.select();
+        }
+        return;
+      }
+
+      if (event.key === 'Escape' && (state.query || state.tag || target === searchInput)) {
+        event.preventDefault();
+        const hadFilter = Boolean(state.query.trim() || state.tag);
+        clearAll();
+        if (hadFilter && searchInput) searchInput.blur();
+      }
+    });
+  }
+</script>
