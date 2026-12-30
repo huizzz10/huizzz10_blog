@@ -6,6 +6,7 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import Icon from '../../components/Icon.astro';
 import Flower from '../../components/Flower.astro';
 import { profileConfig, siteConfig } from '../../config';
+import { absoluteUrl, withBase } from '../../lib/paths';
 import {
   getPublishedPosts,
   postSlug,
@@ -30,6 +31,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
 const minutes = readingMinutes(post.body);
 const published = post.data.published;
 const cover = post.data.image;
+const coverSrc = cover ? withBase(cover) : undefined;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -41,8 +43,8 @@ const jsonLd = {
   inLanguage: 'zh-CN',
   author: { '@type': 'Person', name: profileConfig.name },
   publisher: { '@type': 'Organization', name: siteConfig.name },
-  image: cover ? new URL(cover, Astro.site ?? siteConfig.url).href : undefined,
-  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site ?? siteConfig.url).href,
+  image: coverSrc ? absoluteUrl(coverSrc, Astro.site ?? siteConfig.url) : undefined,
+  mainEntityOfPage: absoluteUrl(Astro.url.pathname, Astro.site ?? siteConfig.url),
 };
 ---
 <BaseLayout
@@ -61,7 +63,7 @@ const jsonLd = {
     <!-- ============ Article hero ============ -->
     <header class="article-hero shell">
       <div class="article-hero__inner">
-        <a class="back-pill" href="/posts/">
+        <a class="back-pill" href={withBase('/posts/')}>
           <Icon name="arrow_back" size={18} />
           全部文章
         </a>
@@ -117,7 +119,7 @@ const jsonLd = {
         <div class="article-cover shell">
           <figure class="article-cover__frame">
             <img
-              src={cover}
+              src={coverSrc}
               alt={`${post.data.title} 封面`}
               width="1600"
               height="1000"
@@ -183,7 +185,7 @@ const jsonLd = {
           <h2>感谢读到这里。</h2>
           <p>生活还在继续，下一篇见。</p>
         </div>
-        <a class="btn btn--back end-card__btn" href="/">
+        <a class="btn btn--back end-card__btn" href={withBase('/')}>
           <Icon name="arrow_back" size={18} />
           回到首页
         </a>

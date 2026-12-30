@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from '../config';
+import { withBase } from '../lib/paths';
 import Flower from './Flower.astro';
 import Icon from './Icon.astro';
 
@@ -9,7 +10,7 @@ const year = new Date().getFullYear();
   <div class="shell">
     <div class="footer-card">
       <div class="footer-main">
-        <a class="brand brand--footer" href="/">
+        <a class="brand brand--footer" href={withBase('/')}>
           <span class="brand__mark"><Flower size={21} petals={8} /></span>
           <span class="brand__text">
             <span class="brand__name">{siteConfig.name}</span>

@@ -5,7 +5,7 @@
 ```text
 src/config/
 ├── index.ts               # 统一导出（import { siteConfig, profileConfig } from '../config'）
-├── siteConfig.ts          # 站点基础信息：名称、标语、简介、建站年份、站点地址
+├── siteConfig.ts          # 站点基础信息：名称、标语、简介、建站年份、域名 url 与部署子路径 base
 ├── profileConfig.ts       # 个人资料：头像 avatar + name / role / bio + 关于页「联系我」卡片 links
 ├── backgroundWallpaper.ts # 壁纸轮换 + 首屏文案 homeText（标题、导语、按钮、刊头、浮卡）
 ├── navBarConfig.ts        # 顶部导航（名称、图标、链接、在哪种页面高亮；「文章」指向 /posts/ 归档页）
@@ -19,7 +19,7 @@ src/config/
 
 | 想改什么 | 改哪个文件 |
 | --- | --- |
-| 站点名、浏览器标题标语、简介、域名 | `siteConfig.ts` |
+| 站点名、浏览器标题标语、简介、域名 `url` 与部署子路径 `base` | `siteConfig.ts` |
 | 关于页首屏头像（网页图片 URL 或本地路径）、文章署名、关于页联系方式 | `profileConfig.ts` |
 | 首屏大标题「悟已往之不谏，/ 知来者之可追」、导语、按钮、右上角刊头、最近更新浮卡 | `backgroundWallpaper.ts` 的 `homeText` |
 | 壁纸轮换开关、顺序、壁纸列表 | `backgroundWallpaper.ts` 的 `rotation` / `wallpapers` |

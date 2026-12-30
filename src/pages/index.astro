@@ -8,6 +8,7 @@ import PostCover from '../components/PostCover.astro';
 import CoverSprite from '../components/CoverSprite.astro';
 import { backgroundWallpaper, siteConfig, topicsConfig } from '../config';
 import { coverForPost } from '../lib/covers';
+import { withBase } from '../lib/paths';
 import {
   getPublishedPosts,
   postSlug,
@@ -37,12 +38,13 @@ const homeText = backgroundWallpaper.homeText;
 const titleLines = Array.isArray(homeText.title) ? homeText.title : [homeText.title];
 const accentLine = titleLines[titleLines.length - 1] ?? '';
 const plainLines = titleLines.slice(0, -1);
-const primaryHref =
+const rawPrimaryHref =
   homeText.primaryAction.href === 'latest'
     ? latest
       ? `/posts/${latest.slug}/`
       : '#latest'
     : homeText.primaryAction.href;
+const primaryHref = withBase(rawPrimaryHref);
 
 const petalIndexes = Array.from({ length: 8 }, (_, i) => i);
 ---
@@ -132,7 +134,7 @@ const petalIndexes = Array.from({ length: 8 }, (_, i) => i);
                     <Icon name="arrow_forward" size={20} />
                   </span>
                 </a>
-                <a class="btn--glass" href={homeText.secondaryAction.href}>
+                <a class="btn--glass" href={withBase(homeText.secondaryAction.href)}>
                   {homeText.secondaryAction.label}
                   <Icon name={homeText.secondaryAction.icon} size={18} />
                 </a>
@@ -145,12 +147,12 @@ const petalIndexes = Array.from({ length: 8 }, (_, i) => i);
           latest && (
             <a
               class="hero__latest"
-              href={`/posts/${latest.slug}/`}
+              href={withBase(`/posts/${latest.slug}/`)}
               aria-label={`最近更新：${latest.data.title}`}
             >
               {latest.data.image ? (
                 <img
-                  src={latest.data.image}
+                  src={withBase(latest.data.image)}
                   alt=""
                   width="152"
                   height="136"
@@ -224,13 +226,13 @@ const petalIndexes = Array.from({ length: 8 }, (_, i) => i);
                       `post-card--tone-${post.cover.tone}`,
                       { 'post-card--blank': !post.data.image, 'post-card--overlay': post.overlay },
                     ]}
-                    href={`/posts/${post.slug}/`}
+                    href={withBase(`/posts/${post.slug}/`)}
                     aria-label={`阅读文章：${post.data.title}`}
                   >
                     <div class:list={['post-card__cover', { 'post-card__cover--blank': !post.data.image }]}>
                       {post.data.image ? (
                         <img
-                          src={post.data.image}
+                          src={withBase(post.data.image)}
                           alt={`${post.data.title} 封面`}
                           width="1200"
                           height="900"

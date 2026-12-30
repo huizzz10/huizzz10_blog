@@ -87,7 +87,7 @@ npm run check     # Astro / TypeScript 类型检查
 
 | 文件 | 负责内容 |
 | --- | --- |
-| `siteConfig.ts` | 站点名、浏览器标签页标语、简介、建站年份、站点域名（`astro.config.mjs` 自动读取 `url`） |
+| `siteConfig.ts` | 站点名、浏览器标签页标语、简介、建站年份、站点域名 `url` 与部署子路径 `base`（`astro.config.mjs` 自动读取） |
 | `profileConfig.ts` | 作者头像 `avatar`、`name` / `role` / `bio`，以及关于页「联系我」卡片 `links`（Bilibili / Steam / GitHub / Email / Telegram） |
 | `backgroundWallpaper.ts` | 首屏文案 `homeText`（标题、导语、按钮、刊头、最近更新浮卡）+ 壁纸列表与轮换 `rotation` |
 | `navBarConfig.ts` | 顶部导航项（名称、图标、链接、高亮规则） |
@@ -138,7 +138,7 @@ myblog/
 ├─ src/
 │  ├─ config/                  # 模块化配置（参考 Firefly 的 src/config）
 │  │  ├─ index.ts              # 统一导出：import { siteConfig, profileConfig } from '../config'
-│  │  ├─ siteConfig.ts         # 站点名 / 浏览器标题标语 / 简介 / 域名
+│  │  ├─ siteConfig.ts         # 站点名 / 浏览器标题标语 / 简介 / 域名 url + 部署子路径 base
 │  │  ├─ profileConfig.ts      # 个人资料（name / role / bio）+ 联系卡 links
 │  │  ├─ backgroundWallpaper.ts# 首屏文案 homeText + 壁纸轮换 rotation
 │  │  ├─ navBarConfig.ts       # 顶部导航
@@ -168,6 +168,7 @@ myblog/
 │  │  └─ rehype-enhance.mjs        # 标题降级、图片 figure/画廊、缺图占位、外链、表格
 │  ├─ lib/
 │  │  ├─ posts.ts              # 文章查询、日期、阅读时间
+│  │  ├─ paths.ts              # withBase / absoluteUrl：部署子路径适配
 │  │  └─ covers.ts             # 无图封面的色调 / 图案选择
 │  └─ styles/
 │     ├─ palette.css           # 自动生成：三张壁纸 × 明暗两套 M3 颜色令牌
@@ -444,7 +445,7 @@ import { profileConfig } from '../../config';
 - 首页文章区：4 列俄罗斯方块式平铺（`a` 2×2、`b` 2×1、`c` 1×2、`d` 1×1），有封面用封面，无封面用主题色文字封面（6 种 M3 图案每次进入随机切换），带封面的首篇用全幅叠字；文章页与首页都不再重复放「关于」区块，统一收进 `/about/`；
 - 内容配色：分类 / 标签使用 primary / secondary / tertiary 色调容器；文章页末尾是 primary-container 的「感谢阅读」卡片。
 
-改站点名 / 标语 / 简介 / 域名：编辑 `src/config/siteConfig.ts`；作者头像、资料与联系卡：编辑 `profileConfig.ts`；首屏标题文案与壁纸轮换：编辑 `backgroundWallpaper.ts`；顶部导航：编辑 `navBarConfig.ts`；首页三类主题卡：编辑 `topicsConfig.ts`；关于页正文与装备清单仍在 `src/content/pages/about.mdx`。`astro.config.mjs` 的 `site` 会自动读取 `siteConfig.url`，只有 GitHub Pages 项目子路径的 `base` 还需要在 `astro.config.mjs` 设置。
+改站点名 / 标语 / 简介 / 域名与部署路径：编辑 `src/config/siteConfig.ts`（`url` + `base`，`astro.config.mjs` 自动读取）；作者头像、资料与联系卡：编辑 `profileConfig.ts`；首屏标题文案与壁纸轮换：编辑 `backgroundWallpaper.ts`；顶部导航：编辑 `navBarConfig.ts`；首页三类主题卡：编辑 `topicsConfig.ts`；关于页正文与装备清单仍在 `src/content/pages/about.mdx`。
 
 ---
 
@@ -462,8 +463,9 @@ import { profileConfig } from '../../config';
 ### GitHub Pages
 
 - 已内置 GitHub Actions 工作流 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)：push 到 `main` 会自动 `npm ci` → `npm run build` → 部署到 GitHub Pages。
-- 当前 `src/config/siteConfig.ts` 的 `url` 是 `https://huizzz10.github.io`，对应把仓库命名为 **`huizzz10.github.io`**（GitHub 用户页）；在仓库 Settings → Pages 里把 Source 设为 **GitHub Actions**，再 push 即可。
-- 如果仓库用其他名字（项目页 `https://<user>.github.io/<repo>/`）：需要改 `siteConfig.url` 为完整地址、在 `astro.config.mjs` 设置 `base: '/<repo>'`，并把站内绝对路径（`/images/...`、`/posts/...`、`/favicon.svg` 等）改成带 base 的写法——最省事的是直接用 `huizzz10.github.io` 仓库或绑定自定义域名（绑定域名时把 `url` 改成域名即可）。
+- 当前对应仓库 **`huizzz10/huizzz10`**，站点地址为 `https://huizzz10.github.io/huizzz10/`：`src/config/siteConfig.ts` 里 `url: 'https://huizzz10.github.io'`、`base: '/huizzz10'`，`astro.config.mjs` 的 `site` / `base` 自动读取这两个字段。
+- 站内链接和资源已经统一适配部署子路径：Astro 组件与页面使用 `src/lib/paths.ts` 的 `withBase()`；Markdown 正文图片由 `rehype-enhance.mjs` 自动加 base；CSS 里的壁纸 `url()` 由 Vite 按 `base` 自动改写；canonical / OG / JSON-LD 由 `absoluteUrl()` 拼成绝对地址。
+- 在仓库 Settings → Pages 把 Source 设为 **GitHub Actions**，push 到 `main` 即可部署；如果之后换成用户页（`huizzz10.github.io`）或绑定自定义域名，把 `siteConfig.base` 改成 `'/'`、`url` 改成对应域名即可。
 - 仓库已带 `public/.nojekyll`，不会忽略 `_astro/` 目录；Node 版本在 workflow 里固定为 24（满足 `engines` 的 ≥22.23.4）。
 
 ---

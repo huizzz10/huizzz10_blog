@@ -16,6 +16,8 @@ export interface SiteConfig {
   since: number;
   /** 站点地址：部署前改成自己的域名；astro.config.mjs 会读取它 */
   url: string;
+  /** 部署根路径：GitHub 项目页填 '/仓库名'，用户页或自定义域名填 '/'（astro.config.mjs 会读取 base） */
+  base: string;
 }
 
 export const siteConfig: SiteConfig = {
@@ -25,4 +27,5 @@ export const siteConfig: SiteConfig = {
   description: '技术笔记、生活随笔与读书笔记。一个慢慢写、不赶稿的个人角落。',
   since: 2026,
   url: 'https://huizzz10.github.io',
+  base: '/huizzz10',
 };

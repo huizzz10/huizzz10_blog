@@ -6,17 +6,19 @@ import remarkBlockImages from './src/plugins/remark-block-images.mjs';
 import rehypeEnhance from './src/plugins/rehype-enhance.mjs';
 import { siteConfig } from './src/config/siteConfig';
 
-// 站点地址在 src/config/siteConfig.ts 的 url 里（当前默认 https://huizzz10.github.io，对应仓库 huizzz10.github.io）。
-// 如果使用项目页（https://<user>.github.io/<repo>/）或自定义域名，改 siteConfig.url——项目页还需要设置 base 并处理站内绝对路径。
+// 站点地址在 src/config/siteConfig.ts：url 是域名，base 是部署子路径。
+// 当前对应仓库 huizzz10/huizzz10 → https://huizzz10.github.io/huizzz10/
+// 如果换成用户页（huizzz10.github.io）或自定义域名，把 base 改成 '/'（域名填 url）。
 export default defineConfig({
   site: siteConfig.url,
+  base: siteConfig.base,
   output: 'static',
   devToolbar: { enabled: false },
   integrations: [mdx()],
   markdown: {
     processor: unified({
       remarkPlugins: [remarkBlockImages, remarkCallouts],
-      rehypePlugins: [rehypeEnhance],
+      rehypePlugins: [[rehypeEnhance, { base: siteConfig.base }]],
     }),
     shikiConfig: {
       themes: {

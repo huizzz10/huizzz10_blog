@@ -5,6 +5,7 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import Icon from '../../components/Icon.astro';
 import Flower from '../../components/Flower.astro';
 import { siteConfig } from '../../config';
+import { withBase } from '../../lib/paths';
 import {
   getPublishedPosts,
   postSlug,
@@ -264,7 +265,7 @@ const description = `huizzz10 的全部 ${posts.length} 篇文章：按时间归
                         </div>
 
                         <h3 class="archive-item__title">
-                          <a class="archive-item__link" href={`/posts/${post.slug}/`}>
+                          <a class="archive-item__link" href={withBase(`/posts/${post.slug}/`)}>
                             {post.title}
                           </a>
                         </h3>

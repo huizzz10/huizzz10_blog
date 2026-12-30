@@ -13,7 +13,15 @@ import path from 'node:path';
 const HEADING_SHIFT = { h1: 'h2', h2: 'h3', h3: 'h4', h4: 'h5', h5: 'h6' };
 
 let publicDir = path.resolve(process.cwd(), 'public');
+let basePath = '';
 const imageSizeCache = new Map();
+
+function applyBase(src) {
+  if (typeof src !== 'string' || !src.startsWith('/') || src.startsWith('//')) return src;
+  if (!basePath) return src;
+  if (src === basePath || src.startsWith(`${basePath}/`)) return src;
+  return `${basePath}${src}`;
+}
 
 /** 读取本地图片的真实宽高（PNG / JPEG），用于 img 属性与画廊布局，避免加载时抖动。 */
 function readLocalImageSize(src) {
@@ -317,13 +325,31 @@ function replaceMissingInlineImages(node) {
   });
 }
 
+/** 给所有本地图片 src 加上部署 base（缺图占位在之前已经替换掉）。 */
+function prefixLocalImages(node) {
+  if (!Array.isArray(node.children)) return;
+  for (const child of node.children) {
+    if (
+      child.type === 'element' &&
+      child.tagName === 'img' &&
+      typeof child.properties?.src === 'string'
+    ) {
+      child.properties.src = applyBase(child.properties.src);
+    }
+    prefixLocalImages(child);
+  }
+}
+
 export default function rehypeEnhance(options = {}) {
   publicDir = options.publicDir ?? path.resolve(process.cwd(), 'public');
+  const rawBase = typeof options.base === 'string' ? options.base : '';
+  basePath = rawBase === '/' ? '' : rawBase.replace(/\/+$/, '');
   return (tree) => {
     shiftHeadings(tree);
     externalizeLinks(tree);
     wrapTables(tree);
     enhanceFigures(tree);
     replaceMissingInlineImages(tree);
+    prefixLocalImages(tree);
   };
 }

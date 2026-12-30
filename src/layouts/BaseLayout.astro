@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/cover.css';
 import { backgroundWallpaper, profileConfig, siteConfig, themeConfig } from '../config';
+import { absoluteUrl, withBase } from '../lib/paths';
 import palette from '../data/palette.json';
 
 interface Props {
@@ -18,8 +19,9 @@ const {
   type = 'website',
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? siteConfig.url).href;
-const ogImage = new URL(image, Astro.site ?? siteConfig.url).href;
+const origin = Astro.site ?? new URL(siteConfig.url);
+const canonical = absoluteUrl(Astro.url.pathname, origin);
+const ogImage = absoluteUrl(image, origin);
 const allWallpaperIds = backgroundWallpaper.wallpapers.map((w) => w.id);
 const rotationOrder = backgroundWallpaper.rotation.order.filter((id) => allWallpaperIds.includes(id));
 const orderedWallpapers = rotationOrder.length > 0 ? rotationOrder : allWallpaperIds;
@@ -43,7 +45,7 @@ const autoRotate = backgroundWallpaper.rotation.enable && orderedWallpapers.leng
     <meta name="description" content={description} />
     <meta name="author" content={profileConfig.name} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content={palette.light.surface} media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content={palette.dark.surface} media="(prefers-color-scheme: dark)" />

@@ -6,6 +6,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import Icon from '../components/Icon.astro';
 import Flower from '../components/Flower.astro';
 import { profileConfig, siteConfig } from '../config';
+import { withBase } from '../lib/paths';
 import '../styles/about.css';
 
 // 关于页的内容来自 src/content/pages/about.mdx；这里只负责版式。
@@ -97,7 +98,7 @@ const splitTitle = Boolean(data.greeting && data.name);
             <h2>感谢你的来访！</h2>
             <p>希望在这里能找到对你有用的内容。</p>
           </div>
-          <a class="btn about-end-card__btn" href="/">
+          <a class="btn about-end-card__btn" href={withBase('/')}>
             <Icon name="arrow_back" size={18} />
             回到首页
           </a>
