@@ -27,6 +27,10 @@ const rotationOrder = backgroundWallpaper.rotation.order.filter((id) => allWallp
 const orderedWallpapers = rotationOrder.length > 0 ? rotationOrder : allWallpaperIds;
 const defaultWallpaper = orderedWallpapers[0] ?? 'garden';
 const autoRotate = backgroundWallpaper.rotation.enable && orderedWallpapers.length > 1;
+// CSS 变量里带上部署 base，开发 / 生产环境都能正确加载壁纸（Vite 在 dev 下不会改写 CSS 中的 public 绝对路径）
+const wallpaperStyle = backgroundWallpaper.wallpapers
+  .map((wallpaper) => `--wp-bg-${wallpaper.id}: url('${withBase(wallpaper.file)}')`)
+  .join('; ');
 ---
 <!doctype html>
 <html
@@ -37,6 +41,7 @@ const autoRotate = backgroundWallpaper.rotation.enable && orderedWallpapers.leng
   data-theme-time={themeConfig.time.enable ? 'true' : 'false'}
   data-theme-dark-start={String(themeConfig.time.darkStart)}
   data-theme-dark-end={String(themeConfig.time.darkEnd)}
+  style={wallpaperStyle}
 >
   <head>
     <meta charset="utf-8" />

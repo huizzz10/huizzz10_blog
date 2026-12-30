@@ -43,7 +43,7 @@
   inset: 0;
   z-index: -2;
   background-color: var(--wall-plum);
-  background-image: url('/images/wallpapers/garden.jpg');
+  background-image: var(--wp-bg-garden);
   background-position: 62% 40%;
   background-repeat: no-repeat;
   background-size: cover;
@@ -52,12 +52,12 @@
 }
 
 :root[data-wallpaper='tomato'] .hero__bg {
-  background-image: url('/images/wallpapers/tomato.jpg');
+  background-image: var(--wp-bg-tomato);
   background-position: 50% 40%;
 }
 
 :root[data-wallpaper='field'] .hero__bg {
-  background-image: url('/images/wallpapers/field.jpg');
+  background-image: var(--wp-bg-field);
   background-position: 50% 40%;
 }
 

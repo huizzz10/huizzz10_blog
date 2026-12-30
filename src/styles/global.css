@@ -591,17 +591,21 @@ ol {
   width: 96px;
   height: 78px;
   border-radius: 19px;
-  background: #e8dccf url('/images/wallpapers/garden.jpg') 68% 42% / cover no-repeat;
+  background-color: #e8dccf;
+  background-image: var(--wp-bg-garden);
+  background-position: 68% 42%;
+  background-size: cover;
+  background-repeat: no-repeat;
   box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--md-source) 55%, transparent);
 }
 
 :root[data-wallpaper='tomato'] .footer-palette__thumb {
-  background-image: url('/images/wallpapers/tomato.jpg');
+  background-image: var(--wp-bg-tomato);
   background-position: 28% 34%;
 }
 
 :root[data-wallpaper='field'] .footer-palette__thumb {
-  background-image: url('/images/wallpapers/field.jpg');
+  background-image: var(--wp-bg-field);
   background-position: 30% 34%;
 }
 
