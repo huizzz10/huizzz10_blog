@@ -129,7 +129,6 @@ export const themeConfig = {
 
 ```text
 .
-├─ .github/workflows/deploy.yml  # GitHub Actions 自动部署 GitHub Pages
 ├─ docs/previews/                # README 预览截图
 ├─ public/
 │  ├─ favicon.svg / .nojekyll
@@ -137,7 +136,8 @@ export const themeConfig = {
 │     ├─ wallpapers/             # 三张壁纸
 │     └─ posts/<目录>/           # 文章图片
 ├─ scripts/
-│  └─ extract-palette.mjs        # 壁纸取色 → palette.css / palette.json
+│  ├─ extract-palette.mjs        # 壁纸取色 → palette.css / palette.json
+│  └─ deploy-pages.mjs           # 把 dist/ 发布到 gh-pages 分支
 ├─ src/
 │  ├─ config/                    # 模块化配置 + README.md
 │  ├─ content.config.ts          # 内容集合 schema
@@ -165,17 +165,18 @@ export const themeConfig = {
 
 ### GitHub Pages
 
-仓库 [huizzz10/huizzz10](https://github.com/huizzz10/huizzz10) 已配置好 GitHub Actions（[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)）：
+站点对应仓库 [huizzz10/huizzz10_blog](https://github.com/huizzz10/huizzz10_blog)，访问地址为 `https://huizzz10.github.io/huizzz10_blog/`。采用 **`gh-pages` 分支部署**，不依赖 GitHub Actions：
 
-1. push 到 `main` 分支；
-2. 在仓库 **Settings → Pages** 把 Build and deployment 的 Source 设为 **GitHub Actions**；
-3. 等待 workflow 完成，即可访问 `https://huizzz10.github.io/huizzz10/`。
+1. 本地改完后运行 `npm run deploy`：先构建 `dist/`，再由 `scripts/deploy-pages.mjs` 把它推送到 `origin` 的 `gh-pages` 分支；
+2. 在仓库 **Settings → Pages** 把 Build and deployment 的 Source 选为 **Deploy from a branch**；
+3. Branch 选择 `gh-pages`，目录选 `/ (root)` 并保存；
+4. 等一分钟左右即可访问 `https://huizzz10.github.io/huizzz10_blog/`。
 
 站点地址与子路径在 `src/config/siteConfig.ts`：
 
 ```ts
 url: 'https://huizzz10.github.io',
-base: '/huizzz10',
+base: '/huizzz10_blog',
 ```
 
 `astro.config.mjs` 会自动读取 `site` 和 `base`；站内链接、图片、favicon、CSS 背景以及 canonical / OG / JSON-LD 都已通过 `src/lib/paths.ts` 的 `withBase()`、`rehype-enhance.mjs` 和 Vite 自动适配子路径。如果换成用户页 `huizzz10.github.io` 或绑定自定义域名，把 `base` 改成 `'/'`、`url` 改成对应域名即可。
@@ -195,6 +196,7 @@ base: '/huizzz10',
 | `npm run dev` | 启动 Astro 开发服务器 |
 | `npm run build` | 取色 + 构建静态站点到 `dist/` |
 | `npm run preview` | 预览 `dist/` |
+| `npm run deploy` | 构建并推送 `dist/` 到 `gh-pages` 分支 |
 | `npm run check` | Astro / TypeScript 检查 |
 | `npm run palette` | 仅重新从壁纸取色并生成 `palette.css` / `palette.json` |
 

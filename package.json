@@ -12,6 +12,7 @@
     "start": "astro dev",
     "build": "npm run palette && astro build",
     "preview": "astro preview",
+    "deploy": "npm run build && node scripts/deploy-pages.mjs",
     "astro": "astro",
     "palette": "node scripts/extract-palette.mjs",
     "wallpapers:import": "node scripts/import-wallpapers.mjs",

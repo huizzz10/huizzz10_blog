@@ -27,5 +27,5 @@ export const siteConfig: SiteConfig = {
   description: '技术笔记、生活随笔与读书笔记。一个慢慢写、不赶稿的个人角落。',
   since: 2026,
   url: 'https://huizzz10.github.io',
-  base: '/huizzz10',
+  base: '/huizzz10_blog',
 };
