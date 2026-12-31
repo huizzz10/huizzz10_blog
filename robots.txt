@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blog.huizzz10.ccwu.cc/sitemap.xml
