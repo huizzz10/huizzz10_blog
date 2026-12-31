@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "npm run palette && astro build",
+    "build": "npm run palette && astro build && node scripts/generate-sitemap.mjs",
     "preview": "astro preview",
     "deploy": "npm run build && node scripts/deploy-pages.mjs",
     "astro": "astro",
